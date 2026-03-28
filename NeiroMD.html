@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NeiroMD</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#000;--c1:#111;--bdr:#1e1e1e;--r:16px;
+  --fh:'Orbitron',monospace;--fb:'Rajdhani',sans-serif;
+  --gr:linear-gradient(135deg,#d0d0d0,#777,#222);
+}
+html,body{height:100%;background:#000;color:#fff;font-family:var(--fb);overflow:hidden}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,.01) 2px,rgba(255,255,255,.01) 4px);pointer-events:none;z-index:9999}
+
+/* APP SHELL */
+#app{width:100%;max-width:430px;margin:0 auto;height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+
+/* PAGES */
+.page{display:none;flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:80px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.page::-webkit-scrollbar{display:none}
+.page.active{display:block}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:rgba(0,0,0,.9);border-bottom:1px solid #111;backdrop-filter:blur(20px);flex-shrink:0;z-index:10}
+.hdr-title{font-family:var(--fh);font-size:12px;letter-spacing:2px;color:#ccc}
+.hdr-acts{display:flex;gap:8px}
+.hb{background:#111;border:1px solid #1e1e1e;border-radius:10px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:#777;cursor:pointer;transition:all .2s;position:relative;flex-shrink:0}
+.hb:active{background:#1a1a1a;color:#ccc}
+.hb.music-on{color:#a78bfa;border-color:#3b1f8c;box-shadow:0 0 10px rgba(167,139,250,.2)}
+.music-dot{position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:#a78bfa;box-shadow:0 0 5px #a78bfa;animation:mdot 1.2s ease infinite}
+@keyframes mdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+
+/* BOTTOM NAV */
+.nav{display:flex;background:rgba(0,0,0,.95);border-top:1px solid #111;flex-shrink:0}
+.ni{flex:1;padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:none;color:#444;font-family:var(--fh);font-size:7px;letter-spacing:1px;transition:color .15s;position:relative}
+.ni.active{color:#ccc}
+.ni.active::before{content:'';position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent)}
+.ni svg{width:18px;height:18px}
+
+/* CARDS & SECTIONS */
+.card{background:var(--c1);border:1px solid var(--bdr);border-radius:var(--r);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);z-index:1}
+
+/* PROFILE CARD */
+.profile-card{margin:14px 14px 0;padding:16px;display:flex;align-items:center;gap:12px}
+.avatar{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#333,#111);border:1px solid #333;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:10px;color:#777;flex-shrink:0}
+.profile-name{font-family:var(--fh);font-size:14px;font-weight:700;color:#fff;letter-spacing:2px;margin-bottom:5px}
+.profile-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-family:var(--fh);font-size:8px;letter-spacing:1px;font-weight:700}
+.badge-owner{background:linear-gradient(135deg,#d4af37,#a0790a);color:#000}
+.badge-admin{background:linear-gradient(135deg,#777,#333);color:#fff}
+.badge-on{background:#0a2b0a;color:#4ade80;border:1px solid #14532d}
+.badge-off{background:#2b0a0a;color:#f87171;border:1px solid #7f1d1d}
+.profile-exp{font-size:11px;color:#555;letter-spacing:.5px}
+
+/* BANNER */
+.banner{margin:12px 14px;height:180px;border-radius:var(--r);overflow:hidden;border:1px solid #1f1f1f;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0a0a0a,#1a1a1a)}
+.banner-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:28px 28px}
+.banner-glow{position:absolute;inset:0;background:radial-gradient(circle at 30% 50%,rgba(255,255,255,.04),transparent 55%)}
+.banner-content{position:relative;z-index:2;text-align:center}
+.banner-title{font-family:var(--fh);font-size:26px;font-weight:900;letter-spacing:5px;background:linear-gradient(135deg,#fff,#aaa 50%,#555);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.banner-sub{font-size:10px;color:#444;letter-spacing:3px;font-family:var(--fh);margin-bottom:14px}
+.banner-btns{display:flex;gap:10px;justify-content:center}
+
+/* BUTTONS */
+.btn-primary{padding:11px 18px;background:var(--gr);border:none;border-radius:12px;color:#000;font-family:var(--fh);font-size:10px;letter-spacing:2px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;position:relative;overflow:hidden;transition:transform .1s,opacity .2s;white-space:nowrap}
+.btn-primary:active{transform:scale(.96)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent 60%);pointer-events:none}
+.btn-secondary{padding:11px 18px;background:transparent;border:1px solid #2a2a2a;border-radius:12px;color:#777;font-family:var(--fh);font-size:10px;letter-spacing:2px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s;white-space:nowrap}
+.btn-secondary:active{border-color:#555;color:#ccc}
+.btn-full{width:100%;justify-content:center;margin-top:10px}
+
+/* BUG SENDER */
+.bug-section{margin:12px 14px}
+.bug-section .card{padding:18px}
+.tab-row{display:flex;gap:8px;margin-bottom:18px}
+.tab-btn{flex:1;padding:11px 8px;border-radius:11px;border:1px solid #252525;background:transparent;color:#555;font-family:var(--fh);font-size:9px;letter-spacing:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s}
+.tab-btn.active{background:var(--gr);color:#000;border-color:transparent}
+.field-label{font-family:var(--fh);font-size:9px;letter-spacing:2px;color:#555;margin-bottom:7px}
+.input-wrap{position:relative;margin-bottom:14px}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#555;pointer-events:none;width:16px;height:16px}
+.input{width:100%;background:#0a0a0a;border:1px solid #252525;border-radius:12px;padding:14px 14px 14px 44px;color:#ccc;font-family:var(--fb);font-size:14px;outline:none;transition:border-color .2s}
+.input::placeholder{color:#3a3a3a}
+.input:focus{border-color:#555}
+.select{width:100%;background:#0a0a0a;border:1px solid #252525;border-radius:12px;padding:14px 40px 14px 14px;color:#ccc;font-family:var(--fb);font-size:14px;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;margin-bottom:14px}
+.result-box{border-radius:11px;padding:11px 14px;margin-bottom:12px;font-size:13px;display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+.result-ok{background:#0a2b0a;border:1px solid #14532d;color:#4ade80}
+.result-err{background:#2b0a0a;border:1px solid #7f1d1d;color:#f87171}
+
+/* STATUS BAR */
+.status-bar{background:#080808;border:1px solid #181818;border-radius:9px;padding:9px 12px;display:flex;align-items:center;gap:8px;margin:0 14px 12px;font-family:var(--fh);font-size:9px;letter-spacing:1.5px;color:#4a4a4a}
+.status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;animation:pdot 2s ease infinite}
+.status-dot.on{background:#4ade80;box-shadow:0 0 7px #4ade80}
+.status-dot.off{background:#f87171;box-shadow:0 0 7px #f87171}
+@keyframes pdot{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* TOOLS GRID */
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px 14px}
+.tool-card{background:var(--c1);border:1px solid var(--bdr);border-radius:var(--r);padding:18px 14px;cursor:pointer;position:relative;overflow:hidden;transition:background .15s}
+.tool-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent)}
+.tool-card:active{background:#181818;transform:scale(.97)}
+.tool-icon{width:38px;height:38px;border-radius:10px;background:#0a0a0a;border:1px solid #1e1e1e;display:flex;align-items:center;justify-content:center;color:#777;margin-bottom:10px}
+.tool-name{font-family:var(--fh);font-size:10px;letter-spacing:1px;color:#ccc;margin-bottom:3px}
+.tool-sub{font-size:11px;color:#3a3a3a}
+
+/* PAGE HEADER */
+.page-hdr{padding:18px 14px 12px;border-bottom:1px solid #111;margin-bottom:14px}
+.page-title{font-family:var(--fh);font-size:16px;font-weight:700;letter-spacing:3px;background:linear-gradient(135deg,#fff 30%,#555);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:3px}
+.page-sub{font-size:11px;color:#3a3a3a;letter-spacing:2px}
+
+/* RULES */
+.rule-card{background:var(--c1);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;margin:0 14px 10px;position:relative;overflow:hidden}
+.rule-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent)}
+.rule-num{display:inline-flex;padding:3px 9px;border-radius:6px;background:#0a0a0a;border:1px solid #252525;font-family:var(--fh);font-size:8px;letter-spacing:1px;color:#555;margin-bottom:8px}
+.rule-title{font-family:var(--fh);font-size:12px;color:#ddd;letter-spacing:1px;margin-bottom:6px;font-weight:700}
+.rule-desc{font-size:12px;color:#4a4a4a;line-height:1.6}
+
+/* WA PAGE */
+.wa-center{text-align:center;padding:36px 20px}
+
+/* OVERLAY + PANELS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;backdrop-filter:blur(5px);display:none}
+.overlay.show{display:flex;align-items:flex-end;justify-content:center}
+.slide-panel{background:#0a0a0a;border-top:1px solid #252525;border-radius:22px 22px 0 0;width:100%;max-width:430px;max-height:82vh;overflow-y:auto;transform:translateY(100%);transition:transform .32s cubic-bezier(.32,1,.23,1)}
+.overlay.show .slide-panel{transform:translateY(0)}
+.panel-handle{width:36px;height:3px;background:#252525;border-radius:2px;margin:12px auto 0}
+.panel-title{font-family:var(--fh);font-size:12px;letter-spacing:3px;color:#777;padding:14px 18px 14px;border-bottom:1px solid #151515;display:flex;align-items:center;gap:10px}
+.panel-item{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #0f0f0f;cursor:pointer;transition:background .12s}
+.panel-item:active{background:#111}
+.panel-item-left{display:flex;align-items:center;gap:12px}
+.panel-item-icon{width:36px;height:36px;border-radius:9px;background:#111;border:1px solid #1e1e1e;display:flex;align-items:center;justify-content:center;color:#666;flex-shrink:0}
+.panel-item-name{font-family:var(--fb);font-size:14px;color:#ccc;font-weight:600}
+.panel-item-sub{font-size:11px;color:#3a3a3a;margin-top:1px}
+.panel-item-badge{font-family:var(--fh);font-size:8px;color:#444;letter-spacing:1px}
+.panel-padding{padding:16px 18px}
+.back-btn{background:none;border:1px solid #252525;border-radius:9px;padding:7px 13px;color:#777;font-family:var(--fh);font-size:9px;letter-spacing:2px;cursor:pointer;display:flex;align-items:center;gap:5px;margin-bottom:14px}
+.back-btn:active{color:#ccc}
+.osint-title{font-family:var(--fh);font-size:12px;color:#bbb;letter-spacing:2px;margin-bottom:14px}
+.osint-table{background:#080808;border:1px solid #1a1a1a;border-radius:11px;padding:4px 14px;margin-top:14px}
+.osint-row{display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid #0f0f0f}
+.osint-row:last-child{border-bottom:none}
+.osint-key{font-size:9px;color:#4a4a4a;letter-spacing:1px;font-family:var(--fh);flex-shrink:0;margin-right:10px;padding-top:2px}
+.osint-val{font-size:12px;color:#bbb;text-align:right;word-break:break-all}
+
+/* MODAL (POPUP) */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}
+.modal-overlay.show{display:flex}
+.modal{background:#0d0d0d;border:1px solid #252525;border-radius:20px;padding:26px 22px;width:100%;max-width:360px;position:relative;animation:modalIn .25s cubic-bezier(.32,1,.23,1)}
+@keyframes modalIn{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent)}
+.modal-close{position:absolute;top:14px;right:14px;background:#111;border:1px solid #1e1e1e;border-radius:8px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:#555;cursor:pointer}
+.modal-close:active{color:#ccc}
+.modal-icon{width:48px;height:48px;border-radius:13px;background:#0a0a0a;border:1px solid #252525;display:flex;align-items:center;justify-content:center;color:#777;margin-bottom:14px}
+.modal-title{font-family:var(--fh);font-size:13px;letter-spacing:3px;color:#ccc;margin-bottom:5px;font-weight:700}
+.modal-sub{font-size:12px;color:#4a4a4a;letter-spacing:.5px;margin-bottom:20px;line-height:1.5}
+
+/* MUSIC PLAYER */
+.music-cover{width:72px;height:72px;border-radius:14px;background:linear-gradient(135deg,#1a0533,#090914);border:1px solid #2a1a4a;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;color:#a78bfa;box-shadow:0 0 20px rgba(167,139,250,.12)}
+.music-title{font-family:var(--fh);font-size:13px;letter-spacing:2px;color:#ddd;text-align:center;margin-bottom:3px}
+.music-artist{font-size:12px;color:#4a4a4a;text-align:center;letter-spacing:1px;margin-bottom:22px}
+.music-prog-wrap{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.music-prog-bg{flex:1;height:3px;background:#1a1a1a;border-radius:2px;cursor:pointer;position:relative}
+.music-prog-fill{height:100%;background:linear-gradient(90deg,#a78bfa,#7c3aed);border-radius:2px;transition:width .8s linear;width:0%}
+.music-time{font-family:var(--fh);font-size:9px;color:#4a4a4a;letter-spacing:1px;flex-shrink:0;min-width:28px}
+.music-time.right{text-align:right}
+.music-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:16px}
+.mc{background:#111;border:1px solid #1e1e1e;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#777;cursor:pointer;transition:all .15s}
+.mc.play{background:linear-gradient(135deg,#a78bfa,#7c3aed);border-color:transparent;color:#fff;width:54px;height:54px;box-shadow:0 4px 18px rgba(167,139,250,.28)}
+.mc:active{transform:scale(.93)}
+.music-note{margin-top:14px;padding:9px 12px;background:#080808;border-radius:9px;border:1px solid #151515;font-size:10px;color:#3a3a3a;font-family:var(--fh);letter-spacing:1px;text-align:center}
+
+/* TOAST */
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:500;min-width:240px;max-width:calc(100% - 28px);background:#111;border:1px solid #252525;border-radius:13px;padding:13px 16px;display:flex;align-items:center;gap:10px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.7);animation:toastIn .25s ease;pointer-events:none}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.toast.ok{border-color:#14532d;color:#4ade80}
+.toast.err{border-color:#7f1d1d;color:#f87171}
+.toast.inf{border-color:#1e3a5f;color:#60a5fa}
+.toast.hide{animation:toastOut .25s ease forwards}
+@keyframes toastOut{to{opacity:0;transform:translateX(-50%) translateY(-8px)}}
+
+/* SVG inline */
+svg{display:block;flex-shrink:0}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 24px;background:radial-gradient(ellipse at 50% 30%,#181818,#000 70%)}
+.login-logo{width:100px;height:100px;border-radius:24px;background:linear-gradient(145deg,#1e1e1e,#080808);border:1px solid #2e2e2e;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;margin-bottom:28px;position:relative;box-shadow:0 0 36px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.09)}
+.login-logo::after{content:'';position:absolute;inset:-1px;border-radius:25px;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent,rgba(255,255,255,.04));pointer-events:none}
+.login-logo-big{font-family:var(--fh);font-size:20px;font-weight:900;color:#ccc}
+.login-logo-small{font-family:var(--fh);font-size:11px;color:#666;letter-spacing:2px}
+.login-title{font-family:var(--fh);font-size:20px;font-weight:700;letter-spacing:4px;background:linear-gradient(135deg,#fff 30%,#666);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:5px}
+.login-sub{font-size:12px;color:#4a4a4a;letter-spacing:2px;margin-bottom:36px}
+.login-form{width:100%}
+.pw-toggle{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;color:#4a4a4a;cursor:pointer;padding:4px}
+.login-hint{margin-top:14px;padding:9px 12px;background:#080808;border-radius:9px;border:1px solid #151515;font-size:10px;color:#3a3a3a;font-family:var(--fh);letter-spacing:1px;text-align:center}
+.login-copy{margin-top:36px;font-size:10px;color:#2a2a2a;letter-spacing:2px;font-family:var(--fh)}
+.row-2{display:flex;gap:10px;margin-top:10px}
+.row-2 .btn-secondary{flex:1;margin-top:0}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ LOGIN ═══════════════════ -->
+<div id="login-screen">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <div class="login-logo-big">N</div>
+      <div class="login-logo-small">NEIRO</div>
+    </div>
+    <div class="login-title">NEIROMD</div>
+    <div class="login-sub">SIGN IN TO CONTINUE</div>
+    <div class="login-form">
+      <div id="login-err" class="result-box result-err" style="display:none;margin-bottom:12px"></div>
+      <div class="input-wrap">
+        <span class="input-icon"><?xml version="1.0"?><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z"/></svg></span>
+        <input class="input" id="login-user" placeholder="Username" autocomplete="off">
+      </div>
+      <div class="input-wrap">
+        <span class="input-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+        <input class="input" id="login-pw" type="password" placeholder="Password" autocomplete="off" style="padding-right:44px">
+        <button class="pw-toggle" onclick="togglePw()">
+          <svg id="eye-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22"/></svg>
+          <svg id="eye-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <button class="btn-primary btn-full" id="login-btn" onclick="doLogin()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+        SIGN IN
+      </button>
+      <button class="btn-secondary btn-full" onclick="openLink('https://t.me/Nexsus009')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        BUY ACCESS — HUBUNGI ADMIN
+      </button>
+      <div class="row-2">
+        <button class="btn-secondary" onclick="openLink('https://t.me/Nexsus009')" style="font-size:9px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          TELEGRAM
+        </button>
+        <button class="btn-secondary" onclick="openLink('https://wa.me/62895360964293')" style="font-size:9px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.832-1.438A9.96 9.96 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.96 7.96 0 01-4.076-1.117l-.292-.174-3.028.9.9-3.028-.174-.292A7.96 7.96 0 014 12c0-4.418 3.582-8 8-8s8 3.582 8 8-3.582 8-8 8z"/></svg>
+          WHATSAPP
+        </button>
+      </div>
+      <div class="login-hint">DEFAULT: neiromd / admin123</div>
+    </div>
+    <div class="login-copy">© 2026 NEIROMD</div>
+  </div>
+</div>
+
+<!-- ═══════════════════ MAIN APP ═══════════════════ -->
+<div id="main-app" style="display:none;height:100vh;display:none;flex-direction:column">
+  <!-- Header -->
+  <div class="hdr">
+    <button class="hb" id="music-btn" onclick="openPanel('music-panel')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm12-2a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+    </button>
+    <div class="hdr-title" id="hdr-name">HAI, NEIROMD</div>
+    <div class="hdr-acts">
+      <button class="hb" onclick="openLink('https://wa.me/62895360964293')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0118 0v6M3 18a3 3 0 006 0v-3a3 3 0 00-6 0v3zm12 0a3 3 0 006 0v-3a3 3 0 00-6 0v3z"/></svg>
+      </button>
+      <button class="hb" onclick="doLogout()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Pages -->
+  <div style="flex:1;overflow:hidden;position:relative">
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <!-- Profile -->
+      <div class="card profile-card" style="margin:14px 14px 0">
+        <div class="avatar" id="avatar-text">NMD</div>
+        <div style="flex:1;min-width:0">
+          <div class="profile-name" id="profile-name">NEIROMD</div>
+          <div class="profile-meta">
+            <span class="badge badge-owner" id="profile-role">OWNER</span>
+            <span class="profile-exp" id="profile-exp">Exp: 2053-07-15</span>
+          </div>
+        </div>
+        <span class="badge badge-on" id="status-badge">ACTIVE</span>
+      </div>
+
+      <!-- Banner -->
+      <div class="banner">
+        <div class="banner-grid"></div>
+        <div class="banner-glow"></div>
+        <div class="banner-content">
+          <div class="banner-title">NEIROMD</div>
+          <div class="banner-sub">POWER BY ALL TEAM</div>
+          <div class="banner-btns">
+            <button class="btn-secondary" style="padding:9px 14px;font-size:9px" onclick="openLink('https://t.me/Nexsus009')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+              JOIN CHANNEL
+            </button>
+            <button class="btn-primary" style="padding:9px 14px;font-size:9px" onclick="document.getElementById('bug-card').scrollIntoView({behavior:'smooth'})">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2M19.5 6.5a3 3 0 00-3-3l-4.5 4.5.75.75L7.5 13.5 10.5 16l5.25-5.25.75.75L21 7"/></svg>
+              BUG SENDER
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bug Sender -->
+      <div class="bug-section">
+        <div class="card" id="bug-card" style="padding:18px">
+          <div class="tab-row">
+            <button class="tab-btn active" id="tab-num" onclick="switchTab('number')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.18 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91A16 16 0 0016.09 17.09l1.27-.52a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+              BUG NOMOR
+            </button>
+            <button class="tab-btn" id="tab-grp" onclick="switchTab('group')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zm8 0a4 4 0 100-8 4 4 0 000 8zm4 10v-2a4 4 0 00-3-3.87"/></svg>
+              BUG GROUP
+            </button>
+          </div>
+          <div class="field-label" id="target-label">NOMOR TARGET</div>
+          <div class="input-wrap">
+            <span class="input-icon" id="target-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.18 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91A16 16 0 0016.09 17.09l1.27-.52a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+            </span>
+            <input class="input" id="target-input" placeholder="Contoh: +62xxxxxxxxxx">
+          </div>
+          <div class="field-label">PILIH BUG</div>
+          <select class="select" id="bug-select">
+            <option>INVISIBLE FC IOS</option>
+            <option>CRASH NOTIF</option>
+            <option>CRSH CLIK DAN NO CLIK</option>
+            <option>DELAY</option>
+            <option>FORCE UI CLOSE</option>
+            <option>KILL GB AJG</option>
+          </select>
+          <div id="send-result" style="display:none" class="result-box"></div>
+          <button class="btn-primary btn-full" id="send-btn" onclick="handleSendClick()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2M19.5 6.5a3 3 0 00-3-3l-4.5 4.5.75.75L7.5 13.5 10.5 16l5.25-5.25.75.75L21 7"/></svg>
+            SEND BUG ATTACK
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WA PAGE -->
+    <div class="page" id="page-wa">
+      <div class="page-hdr"><div class="page-title">WHATSAPP</div><div class="page-sub">LINKED DEVICE</div></div>
+      <div style="margin:0 14px">
+        <div class="card wa-center">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="#2a2a2a" style="margin:0 auto 14px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.832-1.438A9.96 9.96 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.96 7.96 0 01-4.076-1.117l-.292-.174-3.028.9.9-3.028-.174-.292A7.96 7.96 0 014 12c0-4.418 3.582-8 8-8s8 3.582 8 8-3.582 8-8 8z"/></svg>
+          <div style="font-family:var(--fh);font-size:10px;letter-spacing:2px;color:#3a3a3a;margin-bottom:20px">HUBUNGI ADMIN UNTUK LINK DEVICE</div>
+          <button class="btn-primary btn-full" onclick="openLink('https://wa.me/62895360964293')" style="margin-bottom:10px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.832-1.438A9.96 9.96 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.96 7.96 0 01-4.076-1.117l-.292-.174-3.028.9.9-3.028-.174-.292A7.96 7.96 0 014 12c0-4.418 3.582-8 8-8s8 3.582 8 8-3.582 8-8 8z"/></svg>
+            CHAT ADMIN WA
+          </button>
+          <button class="btn-secondary btn-full" onclick="openLink('https://t.me/Nexsus009')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            CHAT ADMIN TELEGRAM
+          </button>
+          <button class="btn-secondary btn-full" onclick="doLogout()" style="margin-top:10px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            LOGOUT
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFO PAGE -->
+    <div class="page" id="page-info">
+      <div class="page-hdr"><div class="page-title">PERATURAN & INFO</div><div class="page-sub">COMMUNITY RULES</div></div>
+      <div class="status-bar" style="margin-top:0">
+        <div class="status-dot on" id="status-dot-info"></div>
+        <span id="status-text-info">System Status: ONLINE</span>
+      </div>
+      <div class="rule-card"><div class="rule-num">Rule 1</div><div class="rule-title">Larangan Barter Akun</div><div class="rule-desc">Akun tidak boleh ditukar dengan barang, jasa, atau akun lain dalam bentuk apa pun.</div></div>
+      <div class="rule-card"><div class="rule-num">Rule 2</div><div class="rule-title">Larangan Membagikan Akun</div><div class="rule-desc">Setiap akun bersifat pribadi dan hanya boleh digunakan oleh pemilik akun yang terdaftar.</div></div>
+      <div class="rule-card"><div class="rule-num">Rule 3</div><div class="rule-title">Larangan Menjual Akun</div><div class="rule-desc">Member TIDAK diperbolehkan menjual akun. Penjualan akun hanya boleh dilakukan oleh role yang diizinkan secara resmi.</div></div>
+      <div class="rule-card"><div class="rule-num">Rule 4</div><div class="rule-title">Larangan Jual Durasi Ilegal</div><div class="rule-desc">Dilarang menjual akses harian, mingguan, trial, dan sejenisnya di luar ketentuan yang telah ditetapkan.</div></div>
+      <div class="rule-card"><div class="rule-num">Rule 5</div><div class="rule-title">Larangan Banting Harga</div><div class="rule-desc">Dilarang merusak atau menurunkan harga yang telah ditentukan di bawah ketentuan NeiroMD.</div></div>
+    </div>
+
+    <!-- TOOLS PAGE -->
+    <div class="page" id="page-tools">
+      <div class="page-hdr"><div class="page-title">TOOLS</div><div class="page-sub">ADVANCED SECURITY & OSINT</div></div>
+      <div class="status-bar" style="margin-top:0">
+        <div class="status-dot on" id="status-dot-tools"></div>
+        <span id="status-text-tools">System Status: ONLINE</span>
+      </div>
+      <div class="tools-grid" id="tools-grid"></div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="nav">
+    <button class="ni active" id="nav-home" onclick="switchPage('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      HOME
+    </button>
+    <button class="ni" id="nav-wa" onclick="switchPage('wa')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.832-1.438A9.96 9.96 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.96 7.96 0 01-4.076-1.117l-.292-.174-3.028.9.9-3.028-.174-.292A7.96 7.96 0 014 12c0-4.418 3.582-8 8-8s8 3.582 8 8-3.582 8-8 8z"/></svg>
+      WA
+    </button>
+    <button class="ni" id="nav-info" onclick="switchPage('info')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zm0-9v-4m0 8h.01"/></svg>
+      INFO
+    </button>
+    <button class="ni" id="nav-tools" onclick="switchPage('tools')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+      TOOLS
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════ OVERLAYS ═══════════════════ -->
+
+<!-- TOOLS PANEL -->
+<div class="overlay" id="tools-panel-overlay" onclick="closePanelIfBg(event,'tools-panel-overlay')">
+  <div class="slide-panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title" id="tools-panel-title">TOOLS</div>
+    <div id="tools-panel-body"></div>
+  </div>
+</div>
+
+<!-- OSINT INPUT PANEL -->
+<div class="overlay" id="osint-panel-overlay" onclick="closePanelIfBg(event,'osint-panel-overlay')">
+  <div class="slide-panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      OSINT SEARCH
+    </div>
+    <div class="panel-padding">
+      <button class="back-btn" onclick="closePanel('osint-panel-overlay');openPanel('tools-panel-overlay')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        BACK
+      </button>
+      <div class="osint-title" id="osint-item-title">NIK DETAIL</div>
+      <div class="input-wrap">
+        <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
+        <input class="input" id="osint-input" placeholder="Masukkan query...">
+      </div>
+      <div id="osint-result-box" style="display:none" class="result-box result-err"></div>
+      <button class="btn-primary btn-full" id="osint-btn" onclick="doOsint()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        SEARCH
+      </button>
+      <div id="osint-table" class="osint-table" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MUSIC PANEL -->
+<div class="overlay" id="music-panel" onclick="closePanelIfBg(event,'music-panel')">
+  <div class="slide-panel">
+    <div class="panel-handle"></div>
+    <div class="panel-padding">
+      <div class="music-cover">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm12-2a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      </div>
+      <div class="music-title">ESPAÇO LIMINAL</div>
+      <div class="music-artist">Slowed + Reverb</div>
+      <div class="music-prog-wrap">
+        <div class="music-time" id="music-elapsed">0:00</div>
+        <div class="music-prog-bg" id="music-prog-bg" onclick="seekMusic(event)">
+          <div class="music-prog-fill" id="music-prog-fill"></div>
+        </div>
+        <div class="music-time right">4:03</div>
+      </div>
+      <div class="music-controls">
+        <button class="mc" onclick="restartMusic()" title="Restart">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        </button>
+        <button class="mc play" id="play-btn" onclick="toggleMusic()">
+          <svg id="play-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 9-14 9V3z"/></svg>
+          <svg id="pause-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="display:none"><path d="M10 9v6M14 9v6"/></svg>
+        </button>
+        <button class="mc" onclick="openLink('https://www.youtube.com/results?search_query=ESPA%C3%87O+LIMINAL+slowed')" title="Cari di YouTube">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 001.46 6.42 29 29 0 001 12a29 29 0 00.46 5.58 2.78 2.78 0 001.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.96A29 29 0 0023 12a29 29 0 00-.46-5.58zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/></svg>
+        </button>
+      </div>
+      <div class="music-note">VISUAL PLAYER — BUKA YT UNTUK AUDIO ASLI</div>
+    </div>
+  </div>
+</div>
+
+<!-- SENDER POPUP MODAL -->
+<div class="modal-overlay" id="sender-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('sender-modal')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="modal-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+    </div>
+    <div class="modal-title">NOMOR PENGIRIM</div>
+    <div class="modal-sub">Masukkan nomor WA yang dipakai sebagai pengirim bug. Contoh: 6281234567890</div>
+    <div id="sender-err" class="result-box result-err" style="display:none;margin-bottom:12px"></div>
+    <div class="input-wrap">
+      <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.18 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91A16 16 0 0016.09 17.09l1.27-.52a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></span>
+      <input class="input" id="sender-input" placeholder="Contoh: 6281234567890" type="tel">
+    </div>
+    <button class="btn-primary btn-full" onclick="confirmSend()" style="margin-top:0">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      KONFIRMASI & KIRIM
+    </button>
+    <button class="btn-secondary btn-full" onclick="closeModal('sender-modal')">BATAL</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast" style="display:none"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const USERS = [
+  {username:'neiromd',password:'admin123',role:'OWNER',expDate:'2053-07-15'},
+  {username:'user1',  password:'user123', role:'ADMIN', expDate:'2025-12-31'},
+];
+const TOOLS_DATA = [
+  {id:'ddos',   name:'DDoS Tools', sub:'Attack & Server',  icon:'⚡',
+   items:[{name:'Attack Panel',sub:'Layer 4/7 flood'},{name:'Manage Server',sub:'Add, remove nodes'}]},
+  {id:'network',name:'Network',    sub:'WiFi & Spam',      icon:'📶',
+   items:[{name:'Spam NGL',sub:'Anonymous spam'},{name:'WiFi Killer',sub:'Internal deauth'}]},
+  {id:'osint',  name:'OSINT',      sub:'Investigation',    icon:'🔍',
+   items:[
+     {name:'NIK Detail',  sub:'KTP lookup',   osint:'nik',   ph:'16 digit NIK',    key:'nik'},
+     {name:'Domain OSINT',sub:'Whois + DNS',  osint:'domain',ph:'Contoh: google.com',key:'domain'},
+     {name:'Phone Lookup',sub:'Reverse phone',osint:'phone', ph:'Contoh: +62xxx',  key:'number'},
+     {name:'Email OSINT', sub:'Breach check', osint:'email', ph:'Masukkan email',  key:'email'},
+   ]},
+  {id:'dl',   name:'Downloader',  sub:'Social Media', icon:'⬇️',
+   items:[{name:'TikTok Downloader',sub:'No watermark'},{name:'Instagram DL',sub:'Reels & posts'}]},
+  {id:'util', name:'Utilities',   sub:'Extra Tools',  icon:'🔧',
+   items:[{name:'QR Generator',sub:'Custom QR'},{name:'IP Scanner',sub:'Local subnet'},{name:'Port Scanner',sub:'TCP/UDP'}]},
+  {id:'quick',name:'Quick Access',sub:'Favorites',    icon:'⭐',
+   items:[{name:'Bookmarks',sub:'Saved tools'}]},
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let currentUser = null;
+let bugMode = 'number';
+let pingMs = 0;
+let musicPlaying = false;
+let musicElapsed = 0;
+let musicTimer = null;
+const MUSIC_DURATION = 243;
+let currentOsintItem = null;
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function openLink(url){ window.open(url,'_blank'); }
+function $(id){ return document.getElementById(id); }
+
+function showToast(msg, type='inf'){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = `toast ${type}`;
+  t.style.display = 'flex';
+  setTimeout(()=>{ t.classList.add('hide'); setTimeout(()=>{ t.style.display='none'; t.classList.remove('hide'); },300); }, 3000);
+}
+
+function openModal(id){ $(id).classList.add('show'); }
+function closeModal(id){ $(id).classList.remove('show'); }
+
+function openPanel(id){
+  $(id).classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closePanel(id){
+  $(id).classList.remove('show');
+  document.body.style.overflow='';
+}
+function closePanelIfBg(e, id){
+  if(e.target === $(id)) closePanel(id);
+}
+
+function fmtTime(s){
+  return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+}
+
+// ── PING ──────────────────────────────────────────────────────────────────────
+function doPing(){
+  const ms = 20 + Math.floor(Math.random()*80);
+  pingMs = ms;
+  const txt = `System Status: ONLINE (${ms}MS)`;
+  ['info','tools'].forEach(p=>{
+    const el = $(`status-text-${p}`);
+    const dot = $(`status-dot-${p}`);
+    if(el) el.textContent = txt;
+    if(dot){ dot.classList.remove('off'); dot.classList.add('on'); }
+  });
+}
+setInterval(doPing, 5000);
+
+// ── AUTH ──────────────────────────────────────────────────────────────────────
+function togglePw(){
+  const inp = $('login-pw');
+  const isText = inp.type === 'text';
+  inp.type = isText ? 'password' : 'text';
+  $('eye-off').style.display = isText ? 'block' : 'none';
+  $('eye-on').style.display = isText ? 'none' : 'block';
+}
+
+async function doLogin(){
+  const u = $('login-user').value.trim();
+  const p = $('login-pw').value;
+  const err = $('login-err');
+  const btn = $('login-btn');
+
+  if(!u||!p){ showErr(err,'Username & password wajib diisi'); return; }
+  btn.disabled = true;
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"/></path></svg> SIGNING IN...';
+
+  await sleep(600 + Math.random()*400);
+  const user = USERS.find(x=>x.username.toLowerCase()===u.toLowerCase());
+
+  if(!user){ btn.disabled=false; btn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg> SIGN IN'; showErr(err,'Username tidak ditemukan'); return; }
+  if(user.password!==p){ btn.disabled=false; btn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg> SIGN IN'; showErr(err,'Password salah'); return; }
+
+  currentUser = user;
+  err.style.display='none';
+  $('login-screen').style.display='none';
+  const app = $('main-app');
+  app.style.display='flex';
+  $('hdr-name').textContent = 'HAI, '+user.username.toUpperCase();
+  $('profile-name').textContent = user.username.toUpperCase();
+  $('profile-role').textContent = user.role;
+  $('profile-role').className = 'badge '+(user.role==='OWNER'?'badge-owner':'badge-admin');
+  $('profile-exp').textContent = 'Exp: '+user.expDate;
+  $('avatar-text').textContent = user.username.substring(0,3).toUpperCase();
+  buildToolsGrid();
+  doPing();
+}
+
+function doLogout(){
+  currentUser = null;
+  $('main-app').style.display='none';
+  $('login-screen').style.display='block';
+  $('login-user').value='';
+  $('login-pw').value='';
+}
+
+function showErr(el, msg){
+  el.style.display='flex';
+  el.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg> '+msg;
+}
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function switchPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  $('page-'+name).classList.add('active');
+  $('nav-'+name).classList.add('active');
+}
+
+// ── BUG SENDER ────────────────────────────────────────────────────────────────
+function switchTab(mode){
+  bugMode = mode;
+  $('tab-num').classList.toggle('active', mode==='number');
+  $('tab-grp').classList.toggle('active', mode==='group');
+  $('target-label').textContent = mode==='number' ? 'NOMOR TARGET' : 'LINK GROUP WA';
+  $('target-input').placeholder = mode==='number' ? 'Contoh: +62xxxxxxxxxx' : 'Contoh: https://chat.whatsapp.com/...';
+  $('send-result').style.display='none';
+}
+
+function handleSendClick(){
+  const t = $('target-input').value.trim();
+  if(!t){ showToast('Target tidak boleh kosong','err'); return; }
+  if(bugMode==='number' && !t.match(/^\+?[0-9]{8,15}$/)){ showToast('Format nomor tidak valid','err'); return; }
+  if(bugMode==='group' && !t.includes('chat.whatsapp.com')){ showToast('Format link grup tidak valid','err'); return; }
+  // Buka popup sender
+  $('sender-input').value='';
+  $('sender-err').style.display='none';
+  openModal('sender-modal');
+  setTimeout(()=>$('sender-input').focus(), 300);
+}
+
+async function confirmSend(){
+  const sender = $('sender-input').value.trim();
+  const err = $('sender-err');
+  if(!sender){ showErr(err,'Nomor pengirim tidak boleh kosong'); return; }
+  if(!sender.match(/^\+?[0-9]{8,15}$/)){ showErr(err,'Format tidak valid, contoh: 6281234567890'); return; }
+
+  closeModal('sender-modal');
+  const btn = $('send-btn');
+  btn.disabled=true;
+  btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"/></path></svg> SENDING...';
+
+  await sleep(1200+Math.random()*600);
+
+  const target = $('target-input').value.trim();
+  const bug = $('bug-select').value;
+  const res = $('send-result');
+  res.style.display='flex';
+  res.className='result-box result-ok';
+  res.innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Bug "${bug}" berhasil dikirim dari ${sender} ke ${target}`;
+  showToast('Bug berhasil dikirim!','ok');
+
+  btn.disabled=false;
+  btn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2M19.5 6.5a3 3 0 00-3-3l-4.5 4.5.75.75L7.5 13.5 10.5 16l5.25-5.25.75.75L21 7"/></svg> SEND BUG ATTACK';
+}
+
+// ── TOOLS GRID ────────────────────────────────────────────────────────────────
+function buildToolsGrid(){
+  const grid = $('tools-grid');
+  grid.innerHTML = '';
+  TOOLS_DATA.forEach(tool=>{
+    const card = document.createElement('div');
+    card.className = 'tool-card';
+    card.innerHTML = `
+      <div class="tool-icon" style="font-size:18px">${tool.icon}</div>
+      <div class="tool-name">${tool.name}</div>
+      <div class="tool-sub">${tool.sub}</div>`;
+    card.onclick = ()=>openToolPanel(tool);
+    grid.appendChild(card);
+  });
+}
+
+function openToolPanel(tool){
+  const title = $('tools-panel-title');
+  const body = $('tools-panel-body');
+  title.innerHTML = `${tool.icon} ${tool.name}`;
+  body.innerHTML = '';
+
+  tool.items.forEach(item=>{
+    const el = document.createElement('div');
+    el.className = 'panel-item';
+    const isOsint = !!item.osint;
+    el.innerHTML = `
+      <div class="panel-item-left">
+        <div class="panel-item-icon" style="font-size:14px">${tool.icon}</div>
+        <div>
+          <div class="panel-item-name">${item.name}</div>
+          <div class="panel-item-sub">${item.sub}</div>
+        </div>
+      </div>
+      <div class="panel-item-badge">${isOsint?'→':'SOON'}</div>`;
+    el.onclick = ()=>{
+      if(isOsint){
+        currentOsintItem = item;
+        $('osint-item-title').textContent = item.name.toUpperCase();
+        $('osint-input').placeholder = item.ph;
+        $('osint-input').value = '';
+        $('osint-result-box').style.display='none';
+        $('osint-table').style.display='none';
+        closePanel('tools-panel-overlay');
+        openPanel('osint-panel-overlay');
+        setTimeout(()=>$('osint-input').focus(),300);
+      } else {
+        showToast(`🚀 ${item.name} — Coming Soon!`,'inf');
+      }
+    };
+    body.appendChild(el);
+  });
+
+  openPanel('tools-panel-overlay');
+}
+
+// ── OSINT ─────────────────────────────────────────────────────────────────────
+async function doOsint(){
+  const q = $('osint-input').value.trim();
+  const item = currentOsintItem;
+  const errBox = $('osint-result-box');
+  const tbl = $('osint-table');
+  const btn = $('osint-btn');
+
+  if(!q){ errBox.style.display='flex'; errBox.className='result-box result-err'; errBox.textContent='Query tidak boleh kosong'; return; }
+  errBox.style.display='none';
+  tbl.style.display='none';
+  btn.disabled=true;
+  btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"/></path></svg> SEARCHING...';
+
+  await sleep(800+Math.random()*600);
+
+  let data = {};
+  try {
+    if(item.osint==='nik'){
+      if(q.length!==16) throw new Error('NIK harus 16 digit');
+      let day=parseInt(q.substring(6,8));
+      const month=parseInt(q.substring(8,10));
+      const year=parseInt(q.substring(10,12));
+      const gender=day>40?'Perempuan':'Laki-laki';
+      if(day>40)day-=40;
+      const fy=year<30?2000+year:1900+year;
+      data={NIK:q,Gender:gender,'Tanggal Lahir':`${String(day).padStart(2,'0')}-${String(month).padStart(2,'0')}-${fy}`,Provinsi:q.substring(0,2),Kota:q.substring(2,4),Kecamatan:q.substring(4,6)};
+    } else if(item.osint==='phone'){
+      const carriers=['Telkomsel','Indosat','XL Axiata','Tri','Smartfren'];
+      data={Nomor:q,Negara:'Indonesia',Operator:carriers[Math.floor(Math.random()*carriers.length)],Tipe:'Mobile',Valid:'Ya',Note:'Data simulasi'};
+    } else if(item.osint==='domain'){
+      data={Domain:q,Registrar:'Mock Registrar Inc.',Dibuat:'2020-01-01',Expired:'2027-01-01',Nameserver:'ns1.mockdns.com',Note:'Data simulasi'};
+    } else if(item.osint==='email'){
+      data={Email:q,Valid:'Ya',Domain:q.split('@')[1]||'-',Breach:'Tidak ditemukan',Note:'Data simulasi'};
+    }
+    tbl.innerHTML = Object.entries(data).map(([k,v])=>`<div class="osint-row"><div class="osint-key">${k.toUpperCase()}</div><div class="osint-val">${v}</div></div>`).join('');
+    tbl.style.display='block';
+  } catch(e){
+    errBox.style.display='flex'; errBox.className='result-box result-err'; errBox.textContent=e.message;
+  }
+
+  btn.disabled=false;
+  btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg> SEARCH';
+}
+
+// ── MUSIC PLAYER ─────────────────────────────────────────────────────────────
+function toggleMusic(){
+  musicPlaying = !musicPlaying;
+  $('play-icon').style.display = musicPlaying?'none':'block';
+  $('pause-icon').style.display = musicPlaying?'block':'none';
+  const btn = $('music-btn');
+  btn.classList.toggle('music-on', musicPlaying);
+
+  // dot indicator
+  let dot = btn.querySelector('.music-dot');
+  if(musicPlaying && !dot){ dot=document.createElement('div'); dot.className='music-dot'; btn.appendChild(dot); }
+  else if(!musicPlaying && dot){ dot.remove(); }
+
+  if(musicPlaying){
+    musicTimer = setInterval(()=>{
+      musicElapsed++;
+      if(musicElapsed>=MUSIC_DURATION){ musicElapsed=0; musicPlaying=false; toggleMusic(); return; }
+      updateMusicUI();
+    },1000);
+  } else {
+    clearInterval(musicTimer);
+  }
+}
+
+function restartMusic(){
+  musicElapsed=0;
+  updateMusicUI();
+  if(!musicPlaying) toggleMusic();
+}
+
+function seekMusic(e){
+  const rect = $('music-prog-bg').getBoundingClientRect();
+  const pct = Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
+  musicElapsed = Math.floor(pct*MUSIC_DURATION);
+  updateMusicUI();
+}
+
+function updateMusicUI(){
+  $('music-elapsed').textContent = fmtTime(musicElapsed);
+  $('music-prog-fill').style.width = (musicElapsed/MUSIC_DURATION*100)+'%';
+}
+
+// ── ENTER KEY ─────────────────────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if($('login-screen').style.display!=='none') doLogin();
+    if($('sender-modal').classList.contains('show')) confirmSend();
+    if($('osint-panel-overlay').classList.contains('show')) doOsint();
+  }
+});
+
+// Init
+doPing();
+</script>
+</body>
+</html>
